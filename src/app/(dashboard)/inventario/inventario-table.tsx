@@ -1,0 +1,111 @@
+"use client"
+
+import { useEffect, useState } from "react"
+import { useRouter } from "next/navigation"
+import { useInventarioStore, type Producto } from "@/store/useInventarioStore"
+import { StockBadge } from "@/components/inventario/stock-badge"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { Pencil, ArrowUpDown, Search } from "lucide-react"
+
+export function InventarioTable({ initialData, isAdmin }: { initialData: Producto[]; isAdmin: boolean }) {
+  const router = useRouter()
+  const { productos, setProductos } = useInventarioStore()
+  const [busqueda, setBusqueda] = useState("")
+  const [soloAlerta, setSoloAlerta] = useState(false)
+
+  useEffect(() => { setProductos(initialData) }, [initialData, setProductos])
+
+  const filtrados = productos.filter((p) => {
+    const matchBusqueda = p.nombre.toLowerCase().includes(busqueda.toLowerCase()) ||
+      p.categoria.nombre.toLowerCase().includes(busqueda.toLowerCase())
+    const matchAlerta = soloAlerta ? p.stock <= p.stockMinimo : true
+    return matchBusqueda && matchAlerta
+  })
+
+  return (
+    <div className="space-y-3">
+      <div className="flex gap-2">
+        <div className="relative flex-1 max-w-sm">
+          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input
+            placeholder="Buscar producto o categoría..."
+            className="pl-8"
+            value={busqueda}
+            onChange={(e) => setBusqueda(e.target.value)}
+          />
+        </div>
+        <button
+          onClick={() => setSoloAlerta(!soloAlerta)}
+          className={`inline-flex items-center gap-1.5 rounded-lg border px-3 h-8 text-sm transition-colors ${
+            soloAlerta ? "bg-yellow-50 border-yellow-300 text-yellow-700" : "hover:bg-muted"
+          }`}
+        >
+          Solo alertas
+        </button>
+      </div>
+
+      <div className="border rounded-lg overflow-hidden">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Producto</TableHead>
+              <TableHead>Categoría</TableHead>
+              <TableHead className="text-right">Precio</TableHead>
+              <TableHead className="text-center">Stock</TableHead>
+              <TableHead className="text-center">Estado</TableHead>
+              <TableHead className="text-right">Acciones</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {filtrados.length === 0 && (
+              <TableRow>
+                <TableCell colSpan={6} className="text-center text-muted-foreground py-8">
+                  No hay productos
+                </TableCell>
+              </TableRow>
+            )}
+            {filtrados.map((p) => (
+              <TableRow key={p.id}>
+                <TableCell className="font-medium">{p.nombre}</TableCell>
+                <TableCell className="text-muted-foreground">{p.categoria.nombre}</TableCell>
+                <TableCell className="text-right">${Number(p.precio).toFixed(2)}</TableCell>
+                <TableCell className="text-center">
+                  <StockBadge stock={p.stock} stockMinimo={p.stockMinimo} />
+                </TableCell>
+                <TableCell className="text-center">
+                  <Badge variant={p.activo ? "default" : "secondary"}>
+                    {p.activo ? "Activo" : "Inactivo"}
+                  </Badge>
+                </TableCell>
+                <TableCell className="text-right">
+                  {isAdmin && (
+                    <div className="flex justify-end gap-1">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        title="Movimiento de stock"
+                        onClick={() => router.push(`/inventario/${p.id}/movimiento`)}
+                      >
+                        <ArrowUpDown className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => router.push(`/inventario/${p.id}`)}
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  )}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+    </div>
+  )
+}
