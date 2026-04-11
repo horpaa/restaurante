@@ -17,10 +17,10 @@ export default async function DashboardLayout({
       {/* Sidebar */}
       <aside className="hidden md:flex w-56 flex-col border-r bg-background">
         <div className="flex h-14 items-center px-4 border-b">
-          <span className="font-semibold text-sm">Restaurante</span>
+          <span className="font-semibold text-sm">Punta Arena</span>
         </div>
         <div className="flex-1 overflow-y-auto p-3">
-          <SidebarNav />
+          <SidebarNav rol={session.user.rol} />
         </div>
       </aside>
 
@@ -29,7 +29,7 @@ export default async function DashboardLayout({
         {/* Header */}
         <header className="flex h-14 items-center justify-between border-b px-4">
           <span className="text-sm font-medium text-muted-foreground md:hidden">
-            Restaurante
+            Punta Arena
           </span>
           <div className="ml-auto">
             <UserMenu
@@ -44,7 +44,7 @@ export default async function DashboardLayout({
         <main className="flex-1 overflow-y-auto p-6 pb-20 md:pb-6">{children}</main>
       </div>
 
-      <BottomNav />
+      <BottomNav rol={session.user.rol} />
     </div>
   )
 }

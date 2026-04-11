@@ -6,6 +6,7 @@ export type Producto = {
   id: string
   nombre: string
   precio: string
+  imagen: string | null
   stock: number
   stockMinimo: number
   activo: boolean

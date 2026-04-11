@@ -3,24 +3,28 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
-import { LayoutGrid, ChefHat, Package, CreditCard, BarChart2, Users } from "lucide-react"
+import { LayoutGrid, ChefHat, Package, ShoppingCart, ClipboardList, CreditCard, BarChart2, Users } from "lucide-react"
 
 const navItems = [
-  { href: "/mesas",     label: "Mesas",     icon: LayoutGrid },
-  { href: "/cocina",    label: "Cocina",    icon: ChefHat },
-  { href: "/inventario",label: "Inventario",icon: Package },
-  { href: "/caja",      label: "Caja",      icon: CreditCard },
-  { href: "/reportes",  label: "Reportes",  icon: BarChart2 },
-  { href: "/usuarios",  label: "Usuarios",  icon: Users },
+  { href: "/mesas",      label: "Mesas",      icon: LayoutGrid,    roles: ["ADMIN","CAJERO","MESERO","COCINERO"] },
+  { href: "/cocina",     label: "Cocina",     icon: ChefHat,       roles: ["ADMIN","COCINERO"] },
+  { href: "/inventario", label: "Inventario", icon: Package,       roles: ["ADMIN","CAJERO"] },
+  { href: "/compras",    label: "Compras",    icon: ShoppingCart,  roles: ["ADMIN"] },
+  { href: "/comandas",   label: "Comandas",   icon: ClipboardList, roles: ["ADMIN","MESERO"] },
+  { href: "/caja",       label: "Caja",       icon: CreditCard,    roles: ["ADMIN","CAJERO"] },
+  { href: "/reportes",   label: "Reportes",   icon: BarChart2,     roles: ["ADMIN"] },
+  { href: "/usuarios",   label: "Usuarios",   icon: Users,         roles: ["ADMIN"] },
 ]
 
-export function BottomNav() {
+export function BottomNav({ rol }: { rol: string }) {
   const pathname = usePathname()
+
+  const items = navItems.filter((item) => item.roles.includes(rol))
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-50 border-t bg-background md:hidden">
       <div className="flex items-stretch">
-        {navItems.map(({ href, label, icon: Icon }) => {
+        {items.map(({ href, label, icon: Icon }) => {
           const active = pathname.startsWith(href)
           return (
             <Link

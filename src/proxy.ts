@@ -1,15 +1,18 @@
 import { auth } from "@/lib/auth"
 import { NextResponse } from "next/server"
 
-export default auth((req) => {
-  const isLoggedIn = !!req.auth
-  const isAuthPage = req.nextUrl.pathname.startsWith("/login")
+const PUBLIC_PATHS = ["/", "/menu", "/login"]
 
-  if (!isLoggedIn && !isAuthPage) {
+export default auth((req) => {
+  const { pathname } = req.nextUrl
+  const isLoggedIn = !!req.auth
+  const isPublic = PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(p + "/"))
+
+  if (!isLoggedIn && !isPublic) {
     return NextResponse.redirect(new URL("/login", req.url))
   }
 
-  if (isLoggedIn && isAuthPage) {
+  if (isLoggedIn && pathname.startsWith("/login")) {
     return NextResponse.redirect(new URL("/mesas", req.url))
   }
 
@@ -17,5 +20,5 @@ export default auth((req) => {
 })
 
 export const config = {
-  matcher: ["/((?!api|_next/static|_next/image|favicon.ico).*)"],
+  matcher: ["/((?!api|_next/static|_next/image|favicon.ico|uploads|.*\\.png|.*\\.jpg|.*\\.webp).*)"],
 }

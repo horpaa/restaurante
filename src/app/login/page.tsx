@@ -77,7 +77,7 @@ export default function LoginPage() {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-muted/40 gap-8 p-6">
         <div className="text-center">
-          <h1 className="text-3xl font-bold">Sistema Restaurante</h1>
+          <h1 className="text-3xl font-bold">Sistema Punta Arena</h1>
           <p className="text-muted-foreground mt-1">Selecciona tu usuario</p>
         </div>
 

@@ -47,16 +47,31 @@ enum TipoMovimiento {
   AJUSTE
 }
 
+enum TipoComanda {
+  EN_SITIO
+  PARA_LLEVAR
+}
+
+enum EstadoComanda {
+  PENDIENTE
+  ASIGNADA
+  EN_PROCESO
+  LISTA
+  ENTREGADA
+  CANCELADA
+}
+
 model Usuario {
-  id        String   @id @default(cuid())
+  id        String    @id @default(cuid())
   nombre    String
-  email     String   @unique
+  email     String    @unique
   password  String
-  rol       Rol      @default(MESERO)
-  activo    Boolean  @default(true)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  rol       Rol       @default(MESERO)
+  activo    Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
   ordenes   Orden[]
+  comandas  Comanda[]
 }
 
 model Mesa {
@@ -74,16 +89,19 @@ model Categoria {
 }
 
 model Producto {
-  id          String       @id @default(cuid())
-  nombre      String
-  categoriaId String
-  categoria   Categoria    @relation(fields: [categoriaId], references: [id])
-  precio      Decimal      @db.Decimal(10, 2)
-  stock       Int          @default(0)
-  stockMinimo Int          @default(5)
-  activo      Boolean      @default(true)
-  items       OrdenItem[]
-  movimientos Movimiento[]
+  id           String       @id @default(cuid())
+  nombre       String
+  categoriaId  String
+  categoria    Categoria    @relation(fields: [categoriaId], references: [id])
+  precio       Decimal      @db.Decimal(10, 2)
+  imagen       String?
+  stock        Int          @default(0)
+  stockMinimo  Int          @default(5)
+  activo       Boolean      @default(true)
+  items        OrdenItem[]
+  movimientos  Movimiento[]
+  compraItems  CompraItem[]
+  comandaItems ComandaItem[]
 }
 
 model Orden {
@@ -124,12 +142,58 @@ model Pago {
   fecha     DateTime   @default(now())
 }
 
-model Movimiento {
-  id         String         @id @default(cuid())
+model Comanda {
+  id        String        @id @default(cuid())
+  nombre    String
+  tipo      TipoComanda
+  mesa      String?
+  nota      String?
+  estado    EstadoComanda @default(PENDIENTE)
+  meseroId  String?
+  mesero    Usuario?      @relation(fields: [meseroId], references: [id])
+  total     Decimal       @db.Decimal(10, 2)
+  items     ComandaItem[]
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+}
+
+model ComandaItem {
+  id         String   @id @default(cuid())
+  comandaId  String
+  comanda    Comanda  @relation(fields: [comandaId], references: [id])
   productoId String
-  producto   Producto       @relation(fields: [productoId], references: [id])
-  tipo       TipoMovimiento
+  producto   Producto @relation(fields: [productoId], references: [id])
   cantidad   Int
+  precio     Decimal  @db.Decimal(10, 2)
   nota       String?
-  fecha      DateTime       @default(now())
+}
+
+model Compra {
+  id        String       @id @default(cuid())
+  proveedor String?
+  nota      String?
+  total     Decimal      @db.Decimal(10, 2)
+  fecha     DateTime     @default(now())
+  items     CompraItem[]
+}
+
+model CompraItem {
+  id         String   @id @default(cuid())
+  compraId   String
+  compra     Compra   @relation(fields: [compraId], references: [id])
+  productoId String
+  producto   Producto @relation(fields: [productoId], references: [id])
+  cantidad   Int
+  precioUnit Decimal  @db.Decimal(10, 2)
+  subtotal   Decimal  @db.Decimal(10, 2)
+}
+
+model Movimiento {
+  id          String         @id @default(cuid())
+  productoId  String
+  producto    Producto       @relation(fields: [productoId], references: [id])
+  tipo        TipoMovimiento
+  cantidad    Int
+  nota        String?
+  fecha       DateTime       @default(now())
 }

@@ -7,26 +7,32 @@ import {
   LayoutGrid,
   ChefHat,
   Package,
+  ShoppingCart,
+  ClipboardList,
   CreditCard,
   BarChart2,
   Users,
 } from "lucide-react"
 
 const navItems = [
-  { href: "/mesas", label: "Mesas", icon: LayoutGrid },
-  { href: "/cocina", label: "Cocina", icon: ChefHat },
-  { href: "/inventario", label: "Inventario", icon: Package },
-  { href: "/caja", label: "Caja", icon: CreditCard },
-  { href: "/reportes", label: "Reportes", icon: BarChart2 },
-  { href: "/usuarios", label: "Usuarios", icon: Users },
+  { href: "/mesas",      label: "Mesas",      icon: LayoutGrid,    roles: ["ADMIN","CAJERO","MESERO","COCINERO"] },
+  { href: "/cocina",     label: "Cocina",     icon: ChefHat,       roles: ["ADMIN","COCINERO"] },
+  { href: "/inventario", label: "Inventario", icon: Package,       roles: ["ADMIN","CAJERO"] },
+  { href: "/compras",    label: "Compras",    icon: ShoppingCart,  roles: ["ADMIN"] },
+  { href: "/comandas",   label: "Comandas",   icon: ClipboardList, roles: ["ADMIN","MESERO"] },
+  { href: "/caja",       label: "Caja",       icon: CreditCard,    roles: ["ADMIN","CAJERO"] },
+  { href: "/reportes",   label: "Reportes",   icon: BarChart2,     roles: ["ADMIN"] },
+  { href: "/usuarios",   label: "Usuarios",   icon: Users,         roles: ["ADMIN"] },
 ]
 
-export function SidebarNav() {
+export function SidebarNav({ rol }: { rol: string }) {
   const pathname = usePathname()
+
+  const items = navItems.filter((item) => item.roles.includes(rol))
 
   return (
     <nav className="space-y-1">
-      {navItems.map(({ href, label, icon: Icon }) => (
+      {items.map(({ href, label, icon: Icon }) => (
         <Link
           key={href}
           href={href}

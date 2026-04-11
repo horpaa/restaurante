@@ -16,7 +16,13 @@ import { Textarea } from "@/components/ui/textarea"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { cn } from "@/lib/utils"
 
-type Movimiento = { id: string; tipo: string; cantidad: number; nota?: string | null; fecha: string }
+type Movimiento = {
+  id: string
+  tipo: string
+  cantidad: number
+  nota?: string | null
+  fecha: string
+}
 type Producto = { id: string; nombre: string; stock: number; stockMinimo: number }
 
 const tipoConfig = {
@@ -106,6 +112,7 @@ export function MovimientoView({
               {errors.cantidad && <p className="text-xs text-destructive">{errors.cantidad.message}</p>}
             </div>
           </div>
+
           <div className="space-y-1">
             <Label htmlFor="nota">Nota (opcional)</Label>
             <Textarea id="nota" placeholder="Ej: Compra a proveedor, merma, conteo físico..." {...register("nota")} rows={2} />

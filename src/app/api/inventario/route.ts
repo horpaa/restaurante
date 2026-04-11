@@ -24,10 +24,10 @@ export async function POST(req: NextRequest) {
   const parsed = productoSchema.safeParse(body)
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 })
 
-  const producto = await prisma.producto.create({
+  const raw = await prisma.producto.create({
     data: parsed.data,
     include: { categoria: { select: { id: true, nombre: true } } },
   })
 
-  return NextResponse.json(producto, { status: 201 })
+  return NextResponse.json({ ...raw, precio: raw.precio.toString() }, { status: 201 })
 }

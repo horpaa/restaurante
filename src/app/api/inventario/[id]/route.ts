@@ -29,11 +29,11 @@ export async function PUT(req: NextRequest, { params }: Params) {
   const parsed = productoSchema.safeParse(body)
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 })
 
-  const producto = await prisma.producto.update({
+  const raw = await prisma.producto.update({
     where: { id },
     data: parsed.data,
     include: { categoria: { select: { id: true, nombre: true } } },
   })
 
-  return NextResponse.json(producto)
+  return NextResponse.json({ ...raw, precio: raw.precio.toString() })
 }

@@ -27,6 +27,10 @@ export default async function CocinaPage() {
     ...o,
     createdAt: o.createdAt.toISOString(),
     updatedAt: o.updatedAt.toISOString(),
+    items: o.items.map((item) => ({
+      ...item,
+      precio: item.precio.toString(),
+    })),
   }))
 
   return <CocinaView initialData={data} />

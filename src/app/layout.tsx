@@ -9,7 +9,7 @@ const geist = Geist({
 })
 
 export const metadata: Metadata = {
-  title: "Sistema Restaurante",
+  title: "Sistema Punta Arena",
   description: "Sistema de gestión para restaurante",
 }
 

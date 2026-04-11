@@ -14,7 +14,7 @@ export default async function InventarioPage() {
     orderBy: [{ categoria: { nombre: "asc" } }, { nombre: "asc" }],
   })
 
-  const data = productos.map((p) => ({ ...p, precio: p.precio.toString() }))
+  const data = productos.map((p) => ({ ...p, precio: p.precio.toString(), imagen: p.imagen ?? null }))
 
   const bajoStock = data.filter((p) => p.stock <= p.stockMinimo).length
 

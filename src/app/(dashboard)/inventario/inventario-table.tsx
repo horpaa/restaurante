@@ -8,7 +8,9 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { Pencil, ArrowUpDown, Search } from "lucide-react"
+import { Pencil, ArrowUpDown, Search, ImageOff } from "lucide-react"
+import Image from "next/image"
+
 
 export function InventarioTable({ initialData, isAdmin }: { initialData: Producto[]; isAdmin: boolean }) {
   const router = useRouter()
@@ -51,6 +53,7 @@ export function InventarioTable({ initialData, isAdmin }: { initialData: Product
         <Table>
           <TableHeader>
             <TableRow>
+              <TableHead className="w-12"></TableHead>
               <TableHead>Producto</TableHead>
               <TableHead>Categoría</TableHead>
               <TableHead className="text-right">Precio</TableHead>
@@ -62,13 +65,22 @@ export function InventarioTable({ initialData, isAdmin }: { initialData: Product
           <TableBody>
             {filtrados.length === 0 && (
               <TableRow>
-                <TableCell colSpan={6} className="text-center text-muted-foreground py-8">
+                <TableCell colSpan={7} className="text-center text-muted-foreground py-8">
                   No hay productos
                 </TableCell>
               </TableRow>
             )}
             {filtrados.map((p) => (
               <TableRow key={p.id}>
+                <TableCell className="w-12">
+                  <div className="w-10 h-10 rounded-md border overflow-hidden bg-muted flex items-center justify-center">
+                    {p.imagen ? (
+                      <Image src={p.imagen} alt={p.nombre} width={40} height={40} className="object-cover w-full h-full" unoptimized />
+                    ) : (
+                      <ImageOff className="h-4 w-4 text-muted-foreground" />
+                    )}
+                  </div>
+                </TableCell>
                 <TableCell className="font-medium">{p.nombre}</TableCell>
                 <TableCell className="text-muted-foreground">{p.categoria.nombre}</TableCell>
                 <TableCell className="text-right">${Number(p.precio).toFixed(2)}</TableCell>
