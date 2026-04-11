@@ -4,7 +4,7 @@ export type Usuario = {
   id: string
   nombre: string
   email: string
-  rol: "ADMIN" | "CAJERO" | "MESERO" | "COCINERO"
+  rol: "ADMIN" | "CAJERO" | "MESERO" | "COCINERO" | "BARTENDER" | "COCTEL"
   activo: boolean
   createdAt: string
 }

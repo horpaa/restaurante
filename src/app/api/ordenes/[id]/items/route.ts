@@ -14,7 +14,7 @@ export async function POST(req: NextRequest, { params }: Params) {
   const parsed = addItemSchema.safeParse(body)
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 })
 
-  const { productoId, cantidad, nota } = parsed.data
+  const { productoId, cantidad, nota, cuenta } = parsed.data
 
   const orden = await prisma.orden.findUnique({ where: { id: ordenId }, select: { id: true, estado: true } })
   if (!orden) return NextResponse.json({ error: "Orden no encontrada" }, { status: 404 })
@@ -28,7 +28,8 @@ export async function POST(req: NextRequest, { params }: Params) {
   })
   if (!producto || !producto.activo) return NextResponse.json({ error: "Producto no disponible" }, { status: 400 })
 
-  const existente = await prisma.ordenItem.findFirst({ where: { ordenId, productoId } })
+  // Misma cuenta + mismo producto → sumar; diferente cuenta → nuevo item
+  const existente = await prisma.ordenItem.findFirst({ where: { ordenId, productoId, cuenta } })
   const cantidadTotal = (existente?.cantidad ?? 0) + cantidad
 
   if (producto.stock < cantidad) {
@@ -47,7 +48,7 @@ export async function POST(req: NextRequest, { params }: Params) {
           include: { producto: { select: { id: true, nombre: true } } },
         })
       : prisma.ordenItem.create({
-          data: { ordenId, productoId, cantidad, precio: producto.precio, nota },
+          data: { ordenId, productoId, cantidad, precio: producto.precio, nota, cuenta },
           include: { producto: { select: { id: true, nombre: true } } },
         }),
 

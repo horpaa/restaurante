@@ -5,13 +5,14 @@ import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
-import { ImagePlus, X } from "lucide-react"
+import { ImagePlus, X, UtensilsCrossed } from "lucide-react"
 import { productoSchema, type ProductoInput } from "@/lib/validations/inventario"
 import { useInventarioStore, type Producto, type Categoria } from "@/store/useInventarioStore"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Textarea } from "@/components/ui/textarea"
 import Image from "next/image"
 import { cn } from "@/lib/utils"
 
@@ -25,6 +26,10 @@ export function ProductoForm({ producto, categorias }: Props) {
   const isEditing = !!producto
 
   const [categoriaValue, setCategoriaValue] = useState(producto?.categoriaId ?? "" as string)
+  const [destinoValue, setDestinoValue] = useState<"COCINA" | "BARTENDER" | "COCTEL">(
+    producto?.destino === "BARRA" ? "BARTENDER" : ((producto?.destino ?? "COCINA") as "COCINA" | "BARTENDER" | "COCTEL")
+  )
+  const [enMenuValue, setEnMenuValue] = useState(producto?.enMenu ?? false)
   const [activoValue, setActivoValue] = useState(producto ? (producto.activo ? "true" : "false") : "true")
   const [preview, setPreview] = useState<string | null>(producto?.imagen ?? null)
   const [uploading, setUploading] = useState(false)
@@ -39,11 +44,14 @@ export function ProductoForm({ producto, categorias }: Props) {
           categoriaId: producto.categoriaId,
           precio: Number(producto.precio),
           imagen: producto.imagen ?? undefined,
+          descripcion: producto.descripcion ?? undefined,
           stock: producto.stock,
           stockMinimo: producto.stockMinimo,
+          destino: (producto.destino === "BARRA" ? "BARTENDER" : producto.destino) as "COCINA" | "BARTENDER" | "COCTEL",
+          enMenu: producto.enMenu,
           activo: producto.activo,
         }
-      : { activo: true, stock: 0, stockMinimo: 5, precio: 0 },
+      : { activo: true, stock: 0, stockMinimo: 5, precio: 0, destino: "COCINA" as "COCINA" | "BARTENDER" | "COCTEL", enMenu: false },
   })
 
   const uploadFile = async (file: File) => {
@@ -192,6 +200,16 @@ export function ProductoForm({ producto, categorias }: Props) {
       </div>
 
       <div className="space-y-1">
+        <Label htmlFor="descripcion">Descripción</Label>
+        <Textarea
+          id="descripcion"
+          placeholder="Ej: Corte de res marinado con hierbas, acompañado de guacamole..."
+          rows={3}
+          {...register("descripcion")}
+        />
+      </div>
+
+      <div className="space-y-1">
         <Label>Categoría</Label>
         <Select value={categoriaValue} onValueChange={(v) => { if (v) { setCategoriaValue(v); setValue("categoriaId", v) } }}>
           <SelectTrigger><SelectValue placeholder="Seleccionar categoría" /></SelectTrigger>
@@ -221,6 +239,37 @@ export function ProductoForm({ producto, categorias }: Props) {
         <Label htmlFor="stockMinimo">Stock mínimo (alerta)</Label>
         <Input id="stockMinimo" type="number" min="0" {...register("stockMinimo", { valueAsNumber: true })} />
         {errors.stockMinimo && <p className="text-xs text-destructive">{errors.stockMinimo.message}</p>}
+      </div>
+
+      <div className="grid grid-cols-2 gap-4">
+        <div className="space-y-1">
+          <Label>Destino</Label>
+          <Select value={destinoValue} onValueChange={(v) => { if (v === "COCINA" || v === "BARTENDER" || v === "COCTEL") { setDestinoValue(v as "COCINA" | "BARTENDER" | "COCTEL"); setValue("destino", v as "COCINA" | "BARTENDER" | "COCTEL") } }}>
+            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="COCINA">Cocina</SelectItem>
+              <SelectItem value="BARTENDER">Bartender</SelectItem>
+              <SelectItem value="COCTEL">Cóctel</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div className="space-y-1">
+          <Label>Aparece en menú</Label>
+          <button
+            type="button"
+            onClick={() => { const v = !enMenuValue; setEnMenuValue(v); setValue("enMenu", v) }}
+            className={cn(
+              "flex items-center gap-2 w-full rounded-md border px-3 h-9 text-sm font-medium transition-colors",
+              enMenuValue
+                ? "bg-green-50 border-green-300 text-green-700 hover:bg-green-100"
+                : "bg-muted/50 border-input text-muted-foreground hover:bg-muted"
+            )}
+          >
+            <UtensilsCrossed className="h-4 w-4" />
+            {enMenuValue ? "Sí, en el menú" : "No en el menú"}
+          </button>
+        </div>
       </div>
 
       {isEditing && (

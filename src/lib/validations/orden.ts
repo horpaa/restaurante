@@ -4,6 +4,7 @@ export const addItemSchema = z.object({
   productoId: z.string().min(1),
   cantidad: z.number().int().min(1),
   nota: z.string().optional(),
+  cuenta: z.number().int().min(1).default(1),
 })
 
 export const updateItemSchema = z.object({

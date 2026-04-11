@@ -95,6 +95,8 @@ export function UsuarioForm({ usuario }: Props) {
             <SelectItem value="CAJERO">Cajero</SelectItem>
             <SelectItem value="MESERO">Mesero</SelectItem>
             <SelectItem value="COCINERO">Cocinero</SelectItem>
+            <SelectItem value="BARTENDER">Bartender</SelectItem>
+            <SelectItem value="COCTEL">Cóctel</SelectItem>
           </SelectContent>
         </Select>
         {errors.rol && <p className="text-xs text-destructive">{errors.rol.message}</p>}

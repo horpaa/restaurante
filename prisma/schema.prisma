@@ -12,6 +12,8 @@ enum Rol {
   CAJERO
   MESERO
   COCINERO
+  BARTENDER
+  COCTEL
 }
 
 enum EstadoMesa {
@@ -38,7 +40,15 @@ enum EstadoItem {
 enum MetodoPago {
   EFECTIVO
   TARJETA
+  TRANSFERENCIA
   MIXTO
+}
+
+enum EstadoReserva {
+  PENDIENTE
+  CONFIRMADA
+  CANCELADA
+  COMPLETADA
 }
 
 enum TipoMovimiento {
@@ -50,6 +60,13 @@ enum TipoMovimiento {
 enum TipoComanda {
   EN_SITIO
   PARA_LLEVAR
+}
+
+enum Destino {
+  COCINA
+  BARRA
+  BARTENDER
+  COCTEL
 }
 
 enum EstadoComanda {
@@ -72,14 +89,34 @@ model Usuario {
   updatedAt DateTime  @updatedAt
   ordenes   Orden[]
   comandas  Comanda[]
+  mesas     Mesa[]    @relation("MesaMesero")
 }
 
 model Mesa {
-  id        String     @id @default(cuid())
-  numero    Int        @unique
-  capacidad Int
-  estado    EstadoMesa @default(LIBRE)
-  ordenes   Orden[]
+  id               String     @id @default(cuid())
+  numero           Int        @unique
+  capacidad        Int
+  estado           EstadoMesa @default(LIBRE)
+  meseroId         String?
+  mesero           Usuario?   @relation("MesaMesero", fields: [meseroId], references: [id])
+  mesaPrincipalId  String?
+  mesaPrincipal    Mesa?      @relation("MesaJuntas", fields: [mesaPrincipalId], references: [id])
+  mesasSecundarias Mesa[]     @relation("MesaJuntas")
+  ordenes          Orden[]
+  reservas         Reserva[]
+}
+
+model Reserva {
+  id        String        @id @default(cuid())
+  mesaId    String
+  mesa      Mesa          @relation(fields: [mesaId], references: [id])
+  cliente   String
+  fecha     DateTime
+  personas  Int
+  nota      String?
+  estado    EstadoReserva @default(PENDIENTE)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
 }
 
 model Categoria {
@@ -97,6 +134,9 @@ model Producto {
   imagen       String?
   stock        Int          @default(0)
   stockMinimo  Int          @default(5)
+  descripcion  String?
+  destino      Destino      @default(COCINA)
+  enMenu       Boolean      @default(false)
   activo       Boolean      @default(true)
   items        OrdenItem[]
   movimientos  Movimiento[]
@@ -127,6 +167,7 @@ model OrdenItem {
   precio     Decimal    @db.Decimal(10, 2)
   nota       String?
   estado     EstadoItem @default(PENDIENTE)
+  cuenta     Int        @default(1)
 }
 
 model Pago {
@@ -158,14 +199,15 @@ model Comanda {
 }
 
 model ComandaItem {
-  id         String   @id @default(cuid())
+  id         String     @id @default(cuid())
   comandaId  String
-  comanda    Comanda  @relation(fields: [comandaId], references: [id])
+  comanda    Comanda    @relation(fields: [comandaId], references: [id])
   productoId String
-  producto   Producto @relation(fields: [productoId], references: [id])
+  producto   Producto   @relation(fields: [productoId], references: [id])
   cantidad   Int
-  precio     Decimal  @db.Decimal(10, 2)
+  precio     Decimal    @db.Decimal(10, 2)
   nota       String?
+  estado     EstadoItem @default(PENDIENTE)
 }
 
 model Compra {

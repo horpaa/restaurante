@@ -8,6 +8,7 @@ export type OrdenItem = {
   precio: string
   nota?: string | null
   estado: string
+  cuenta: number
 }
 
 export type Orden = {

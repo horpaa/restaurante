@@ -24,9 +24,10 @@ type ComprobanteData = {
 }
 
 const metodoLabel: Record<string, string> = {
-  EFECTIVO: "Efectivo",
-  TARJETA: "Tarjeta",
-  MIXTO: "Mixto (Efectivo + Tarjeta)",
+  EFECTIVO:      "Efectivo",
+  TARJETA:       "Tarjeta",
+  TRANSFERENCIA: "Transferencia",
+  MIXTO:         "Mixto",
 }
 
 function formatFecha(iso: string) {

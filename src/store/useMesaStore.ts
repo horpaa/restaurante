@@ -12,6 +12,11 @@ export type Mesa = {
   numero: number
   capacidad: number
   estado: "LIBRE" | "OCUPADA" | "RESERVADA"
+  meseroId: string | null
+  mesero: { id: string; nombre: string } | null
+  mesaPrincipalId: string | null
+  mesaPrincipal: { id: string; numero: number } | null
+  mesasSecundarias: { id: string; numero: number; capacidad: number }[]
   ordenes: OrdenResumen[]
 }
 

@@ -3,7 +3,7 @@ import { MenuClient } from "./_components/menu-client"
 
 export default async function MenuPage() {
   const productos = await prisma.producto.findMany({
-    where: { activo: true },
+    where: { activo: true, enMenu: true },
     include: { categoria: { select: { id: true, nombre: true } } },
     orderBy: [{ categoria: { nombre: "asc" } }, { nombre: "asc" }],
   })
@@ -11,6 +11,7 @@ export default async function MenuPage() {
   const data = productos.map((p) => ({
     id: p.id,
     nombre: p.nombre,
+    descripcion: p.descripcion,
     precio: p.precio.toString(),
     imagen: p.imagen,
     categoria: p.categoria,

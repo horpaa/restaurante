@@ -14,7 +14,7 @@ export async function POST(req: NextRequest) {
   const parsed = pagoSchema.safeParse(body)
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 })
 
-  const { ordenId, metodo, descuento, propina, montoEfectivo } = parsed.data
+  const { ordenId, metodo, descuento, propina, montoEfectivo, montoTarjeta, montoTransferencia } = parsed.data
 
   const orden = await prisma.orden.findUnique({
     where: { id: ordenId },
@@ -28,7 +28,15 @@ export async function POST(req: NextRequest) {
     0
   )
   const total = Math.max(0, subtotal - descuento + propina)
-  const cambio = metodo === "EFECTIVO" ? Math.max(0, montoEfectivo - total) : 0
+
+  // El cambio solo aplica sobre el efectivo
+  let cambio = 0
+  if (metodo === "EFECTIVO") {
+    cambio = Math.max(0, montoEfectivo - total)
+  } else if (metodo === "MIXTO") {
+    const cashNeeded = Math.max(0, total - montoTarjeta - montoTransferencia)
+    cambio = Math.max(0, montoEfectivo - cashNeeded)
+  }
 
   const [pago] = await prisma.$transaction([
     prisma.pago.create({

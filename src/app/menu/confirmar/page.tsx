@@ -8,17 +8,18 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
+import { MessageSquare } from "lucide-react"
 import { toast } from "sonner"
 import { cn } from "@/lib/utils"
 
 export default function ConfirmarPage() {
   const router = useRouter()
-  const { items, increment, decrement, remove, clear } = useCartStore()
+  const { items, increment, decrement, remove, setNota, clear } = useCartStore()
 
   const [nombre, setNombre] = useState("")
   const [tipo, setTipo] = useState<"EN_SITIO" | "PARA_LLEVAR">("EN_SITIO")
   const [mesa, setMesa] = useState("")
-  const [nota, setNota] = useState("")
+  const [nota, setNotaGeneral] = useState("")
   const [loading, setLoading] = useState(false)
 
   const total = items.reduce((s, i) => s + i.cantidad * i.precio, 0)
@@ -50,6 +51,7 @@ export default function ConfirmarPage() {
           productoId: i.id,
           cantidad: i.cantidad,
           precio: i.precio,
+          nota: i.nota?.trim() || undefined,
         })),
       }),
     })
@@ -74,22 +76,34 @@ export default function ConfirmarPage() {
       {/* Items del carrito */}
       <div className="border border-white/10 divide-y divide-white/10">
         {items.map((item) => (
-          <div key={item.id} className="flex items-center gap-3 p-3">
-            <div className="flex-1 min-w-0">
-              <p className="font-medium text-sm truncate">{item.nombre}</p>
-              <p className="text-sm text-muted-foreground">${(item.precio * item.cantidad).toFixed(2)}</p>
+          <div key={item.id} className="p-3 space-y-2">
+            <div className="flex items-center gap-3">
+              <div className="flex-1 min-w-0">
+                <p className="font-medium text-sm truncate">{item.nombre}</p>
+                <p className="text-sm text-muted-foreground">${(item.precio * item.cantidad).toFixed(2)}</p>
+              </div>
+              <div className="flex items-center gap-1">
+                <button onClick={() => decrement(item.id)} className="h-7 w-7 flex items-center justify-center rounded-md border hover:bg-muted">
+                  <Minus className="h-3.5 w-3.5" />
+                </button>
+                <span className="w-6 text-center text-sm font-bold">{item.cantidad}</span>
+                <button onClick={() => increment(item.id)} className="h-7 w-7 flex items-center justify-center rounded-md border hover:bg-muted">
+                  <Plus className="h-3.5 w-3.5" />
+                </button>
+                <button onClick={() => remove(item.id)} className="h-7 w-7 flex items-center justify-center rounded-md text-muted-foreground hover:text-destructive ml-1">
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </div>
             </div>
-            <div className="flex items-center gap-1">
-              <button onClick={() => decrement(item.id)} className="h-7 w-7 flex items-center justify-center rounded-md border hover:bg-muted">
-                <Minus className="h-3.5 w-3.5" />
-              </button>
-              <span className="w-6 text-center text-sm font-bold">{item.cantidad}</span>
-              <button onClick={() => increment(item.id)} className="h-7 w-7 flex items-center justify-center rounded-md border hover:bg-muted">
-                <Plus className="h-3.5 w-3.5" />
-              </button>
-              <button onClick={() => remove(item.id)} className="h-7 w-7 flex items-center justify-center rounded-md text-muted-foreground hover:text-destructive ml-1">
-                <Trash2 className="h-3.5 w-3.5" />
-              </button>
+            <div className="relative">
+              <MessageSquare className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-white/30 pointer-events-none" />
+              <input
+                type="text"
+                placeholder="Comentario (sin cebolla, término, alergias…)"
+                value={item.nota ?? ""}
+                onChange={(e) => setNota(item.id, e.target.value)}
+                className="w-full bg-white/5 border border-white/10 rounded-md pl-8 pr-3 py-1.5 text-xs text-white/80 placeholder:text-white/25 focus:outline-none focus:border-white/30"
+              />
             </div>
           </div>
         ))}
@@ -150,7 +164,7 @@ export default function ConfirmarPage() {
             id="nota"
             placeholder="Alergias, preferencias, instrucciones especiales..."
             value={nota}
-            onChange={(e) => setNota(e.target.value)}
+            onChange={(e) => setNotaGeneral(e.target.value)}
             rows={2}
           />
         </div>

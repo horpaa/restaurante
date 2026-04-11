@@ -4,7 +4,7 @@ import { useState } from "react"
 import { toast } from "sonner"
 import { useCocinaStore, type CocinaOrden, type EstadoItem } from "@/store/useCocinaStore"
 import { cn } from "@/lib/utils"
-import { Clock, ChevronRight } from "lucide-react"
+import { Clock, ChevronRight, ShoppingBag } from "lucide-react"
 
 const ESTADOS: EstadoItem[] = ["PENDIENTE", "EN_PREPARACION", "LISTO"]
 
@@ -80,7 +80,8 @@ export function ComandaCard({ orden }: { orden: CocinaOrden }) {
       if (res.ok) updateItemEstado(item.id, "LISTO")
     }
     setLoading(null)
-    toast.success(`Mesa ${orden.mesa.numero} lista`)
+    const label = orden.mesa ? `Mesa ${orden.mesa.numero}` : orden.comanda?.nombre ?? "Comanda"
+    toast.success(`${label} lista`)
   }
 
   return (
@@ -88,7 +89,20 @@ export function ComandaCard({ orden }: { orden: CocinaOrden }) {
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 border-b bg-muted/30">
         <div className="flex items-center gap-2">
-          <span className="text-lg font-bold">Mesa {orden.mesa.numero}</span>
+          {orden.mesa ? (
+            <span className="text-lg font-bold">Mesa {orden.mesa.numero}</span>
+          ) : (
+            <span className="flex items-center gap-1.5 text-lg font-bold">
+              <ShoppingBag className="h-4 w-4 text-muted-foreground" />
+              {orden.comanda?.nombre ?? "Comanda"}
+              {orden.comanda?.tipo === "PARA_LLEVAR" && (
+                <span className="text-xs font-normal text-muted-foreground">· Para llevar</span>
+              )}
+              {orden.comanda?.mesa && (
+                <span className="text-xs font-normal text-muted-foreground">· Mesa {orden.comanda.mesa}</span>
+              )}
+            </span>
+          )}
           <span className={cn("text-xs rounded-full px-2 py-0.5 border", estadoCfg[dominante].bg)}>
             {estadoCfg[dominante].label}
           </span>

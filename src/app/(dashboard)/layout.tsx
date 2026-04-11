@@ -1,5 +1,6 @@
 import { auth } from "@/lib/auth"
 import { redirect } from "next/navigation"
+import Link from "next/link"
 import { SidebarNav } from "@/components/shared/sidebar-nav"
 import { UserMenu } from "@/components/shared/user-menu"
 import { BottomNav } from "@/components/shared/bottom-nav"
@@ -17,7 +18,7 @@ export default async function DashboardLayout({
       {/* Sidebar */}
       <aside className="hidden md:flex w-56 flex-col border-r bg-background">
         <div className="flex h-14 items-center px-4 border-b">
-          <span className="font-semibold text-sm">Punta Arena</span>
+          <Link href="/" className="font-semibold text-sm hover:text-primary transition-colors">Punta Arena</Link>
         </div>
         <div className="flex-1 overflow-y-auto p-3">
           <SidebarNav rol={session.user.rol} />
@@ -28,9 +29,9 @@ export default async function DashboardLayout({
       <div className="flex flex-1 flex-col overflow-hidden">
         {/* Header */}
         <header className="flex h-14 items-center justify-between border-b px-4">
-          <span className="text-sm font-medium text-muted-foreground md:hidden">
+          <Link href="/" className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors md:hidden">
             Punta Arena
-          </span>
+          </Link>
           <div className="ml-auto">
             <UserMenu
               name={session.user.name ?? "Usuario"}

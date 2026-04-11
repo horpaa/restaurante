@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { Pencil, ArrowUpDown, Search, ImageOff } from "lucide-react"
+import { Pencil, ArrowUpDown, Search, ImageOff, ChefHat, Wine, UtensilsCrossed } from "lucide-react"
 import Image from "next/image"
 
 
@@ -56,6 +56,8 @@ export function InventarioTable({ initialData, isAdmin }: { initialData: Product
               <TableHead className="w-12"></TableHead>
               <TableHead>Producto</TableHead>
               <TableHead>Categoría</TableHead>
+              <TableHead className="text-center">Destino</TableHead>
+              <TableHead className="text-center">Menú</TableHead>
               <TableHead className="text-right">Precio</TableHead>
               <TableHead className="text-center">Stock</TableHead>
               <TableHead className="text-center">Estado</TableHead>
@@ -65,7 +67,7 @@ export function InventarioTable({ initialData, isAdmin }: { initialData: Product
           <TableBody>
             {filtrados.length === 0 && (
               <TableRow>
-                <TableCell colSpan={7} className="text-center text-muted-foreground py-8">
+                <TableCell colSpan={9} className="text-center text-muted-foreground py-8">
                   No hay productos
                 </TableCell>
               </TableRow>
@@ -81,8 +83,31 @@ export function InventarioTable({ initialData, isAdmin }: { initialData: Product
                     )}
                   </div>
                 </TableCell>
-                <TableCell className="font-medium">{p.nombre}</TableCell>
+                <TableCell>
+                  <p className="font-medium">{p.nombre}</p>
+                  {p.descripcion && <p className="text-xs text-muted-foreground line-clamp-1 max-w-48">{p.descripcion}</p>}
+                </TableCell>
                 <TableCell className="text-muted-foreground">{p.categoria.nombre}</TableCell>
+                <TableCell className="text-center">
+                  {p.destino === "COCINA" ? (
+                    <span className="inline-flex items-center gap-1 text-xs font-medium text-orange-700 bg-orange-50 border border-orange-200 rounded-full px-2 py-0.5">
+                      <ChefHat className="h-3 w-3" /> Cocina
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 text-xs font-medium text-blue-700 bg-blue-50 border border-blue-200 rounded-full px-2 py-0.5">
+                      <Wine className="h-3 w-3" /> Barra
+                    </span>
+                  )}
+                </TableCell>
+                <TableCell className="text-center">
+                  {p.enMenu ? (
+                    <span className="inline-flex items-center gap-1 text-xs font-medium text-green-700 bg-green-50 border border-green-200 rounded-full px-2 py-0.5">
+                      <UtensilsCrossed className="h-3 w-3" /> Sí
+                    </span>
+                  ) : (
+                    <span className="text-xs text-muted-foreground">—</span>
+                  )}
+                </TableCell>
                 <TableCell className="text-right">${Number(p.precio).toFixed(2)}</TableCell>
                 <TableCell className="text-center">
                   <StockBadge stock={p.stock} stockMinimo={p.stockMinimo} />

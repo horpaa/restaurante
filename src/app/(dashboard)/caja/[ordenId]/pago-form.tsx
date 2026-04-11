@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button"
 import { Separator } from "@/components/ui/separator"
 import { cn } from "@/lib/utils"
 
-type Item = { id: string; cantidad: number; precio: string; producto: { nombre: string } }
+type Item = { id: string; cantidad: number; precio: string; cuenta: number; producto: { nombre: string } }
 type Orden = {
   id: string
   mesa: { numero: number }
@@ -17,12 +17,13 @@ type Orden = {
   items: Item[]
 }
 
-type Metodo = "EFECTIVO" | "TARJETA" | "MIXTO"
+type Metodo = "EFECTIVO" | "TARJETA" | "TRANSFERENCIA" | "MIXTO"
 
 const metodos: { key: Metodo; label: string }[] = [
-  { key: "EFECTIVO", label: "Efectivo" },
-  { key: "TARJETA", label: "Tarjeta" },
-  { key: "MIXTO", label: "Mixto" },
+  { key: "EFECTIVO",      label: "Efectivo" },
+  { key: "TARJETA",       label: "Tarjeta" },
+  { key: "TRANSFERENCIA", label: "Transferencia" },
+  { key: "MIXTO",         label: "Mixto" },
 ]
 
 export function PagoForm({ orden }: { orden: Orden }) {
@@ -31,6 +32,8 @@ export function PagoForm({ orden }: { orden: Orden }) {
   const [descuento, setDescuento] = useState(0)
   const [propina, setPropina] = useState(0)
   const [montoEfectivo, setMontoEfectivo] = useState(0)
+  const [montoTarjeta, setMontoTarjeta] = useState(0)
+  const [montoTransferencia, setMontoTransferencia] = useState(0)
   const [loading, setLoading] = useState(false)
 
   const subtotal = useMemo(
@@ -38,12 +41,24 @@ export function PagoForm({ orden }: { orden: Orden }) {
     [orden.items]
   )
   const total = Math.max(0, subtotal - descuento + propina)
-  const cambio = metodo !== "TARJETA" ? Math.max(0, montoEfectivo - total) : 0
-  const faltante = metodo === "MIXTO" ? Math.max(0, total - montoEfectivo) : 0
+
+  // Cambio solo sobre el efectivo
+  const cashNeeded = metodo === "MIXTO" ? Math.max(0, total - montoTarjeta - montoTransferencia) : total
+  const cambio = (metodo === "EFECTIVO" || metodo === "MIXTO")
+    ? Math.max(0, montoEfectivo - cashNeeded)
+    : 0
+
+  // Para MIXTO: cuánto falta ingresar
+  const totalMixto = montoEfectivo + montoTarjeta + montoTransferencia
+  const faltanteMixto = Math.max(0, total - totalMixto)
 
   const handlePagar = async () => {
     if (metodo === "EFECTIVO" && montoEfectivo < total) {
       toast.error("El monto recibido es insuficiente")
+      return
+    }
+    if (metodo === "MIXTO" && totalMixto < total) {
+      toast.error(`Faltan $${faltanteMixto.toFixed(2)} por cubrir`)
       return
     }
 
@@ -51,7 +66,7 @@ export function PagoForm({ orden }: { orden: Orden }) {
     const res = await fetch("/api/caja/pago", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ordenId: orden.id, metodo, descuento, propina, montoEfectivo }),
+      body: JSON.stringify({ ordenId: orden.id, metodo, descuento, propina, montoEfectivo, montoTarjeta, montoTransferencia }),
     })
     const json = await res.json()
     setLoading(false)
@@ -81,6 +96,45 @@ export function PagoForm({ orden }: { orden: Orden }) {
           ))}
         </div>
       </div>
+
+      {/* Desglose por cuenta (si hay más de una) */}
+      {(() => {
+        const cuentas = [...new Set(orden.items.map((i) => i.cuenta))].sort()
+        if (cuentas.length <= 1) return null
+        return (
+          <div className="border rounded-lg overflow-hidden">
+            <div className="bg-muted/30 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              Desglose por cuenta
+            </div>
+            <div className="divide-y">
+              {cuentas.map((c) => {
+                const items = orden.items.filter((i) => i.cuenta === c)
+                const subtotalCuenta = items.reduce((s, i) => s + Number(i.precio) * i.cantidad, 0)
+                return (
+                  <div key={c}>
+                    <div className="px-4 py-1.5 bg-muted/10">
+                      <span className="text-xs font-semibold text-muted-foreground">Cuenta {c}</span>
+                    </div>
+                    {items.map((item) => (
+                      <div key={item.id} className="flex items-center justify-between px-4 py-2 text-sm pl-6">
+                        <span>
+                          <span className="font-medium text-muted-foreground mr-2">{item.cantidad}×</span>
+                          {item.producto.nombre}
+                        </span>
+                        <span className="font-medium">${(Number(item.precio) * item.cantidad).toFixed(2)}</span>
+                      </div>
+                    ))}
+                    <div className="flex justify-between px-4 py-1.5 text-sm font-semibold bg-muted/10">
+                      <span>Subtotal Cuenta {c}</span>
+                      <span>${subtotalCuenta.toFixed(2)}</span>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+        )
+      })()}
 
       {/* Ajustes */}
       <div className="grid grid-cols-2 gap-4">
@@ -128,14 +182,14 @@ export function PagoForm({ orden }: { orden: Orden }) {
       {/* Método de pago */}
       <div className="space-y-2">
         <Label>Método de pago</Label>
-        <div className="flex gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {metodos.map((m) => (
             <button
               key={m.key}
               type="button"
               onClick={() => setMetodo(m.key)}
               className={cn(
-                "flex-1 rounded-lg border-2 py-2 text-sm font-medium transition-colors",
+                "rounded-lg border-2 py-2 text-sm font-medium transition-colors",
                 metodo === m.key
                   ? "border-primary bg-primary/5 text-primary"
                   : "border-border hover:border-muted-foreground/40"
@@ -148,37 +202,79 @@ export function PagoForm({ orden }: { orden: Orden }) {
       </div>
 
       {/* Campos según método */}
-      {(metodo === "EFECTIVO" || metodo === "MIXTO") && (
+      {metodo === "EFECTIVO" && (
         <div className="space-y-1">
-          <Label htmlFor="efectivo">
-            {metodo === "MIXTO" ? "Monto en efectivo" : "Monto recibido"}
-          </Label>
+          <Label htmlFor="efectivo">Monto recibido</Label>
           <Input
             id="efectivo" type="number" min={0} step="0.01"
             value={montoEfectivo || ""}
             onChange={(e) => setMontoEfectivo(Number(e.target.value) || 0)}
             placeholder="0.00"
           />
-          {metodo === "EFECTIVO" && montoEfectivo > 0 && (
-            <p className={cn("text-sm font-medium mt-1", cambio > 0 ? "text-green-600" : "text-destructive")}>
-              {cambio > 0 ? `Cambio: $${cambio.toFixed(2)}` : montoEfectivo < total ? `Faltan: $${(total - montoEfectivo).toFixed(2)}` : ""}
-            </p>
-          )}
-          {metodo === "MIXTO" && montoEfectivo > 0 && faltante > 0 && (
-            <p className="text-sm text-muted-foreground mt-1">
-              Con tarjeta: ${faltante.toFixed(2)}
+          {montoEfectivo > 0 && (
+            <p className={cn("text-sm font-medium mt-1", cambio > 0 ? "text-green-600" : montoEfectivo < total ? "text-destructive" : "")}>
+              {cambio > 0
+                ? `Cambio: $${cambio.toFixed(2)}`
+                : montoEfectivo < total
+                ? `Faltan: $${(total - montoEfectivo).toFixed(2)}`
+                : ""}
             </p>
           )}
         </div>
       )}
 
+      {metodo === "MIXTO" && (
+        <div className="space-y-3">
+          <div className="space-y-1">
+            <Label htmlFor="mixto-efectivo">Efectivo</Label>
+            <Input
+              id="mixto-efectivo" type="number" min={0} step="0.01"
+              value={montoEfectivo || ""}
+              onChange={(e) => setMontoEfectivo(Number(e.target.value) || 0)}
+              placeholder="0.00"
+            />
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor="mixto-tarjeta">Tarjeta</Label>
+            <Input
+              id="mixto-tarjeta" type="number" min={0} step="0.01"
+              value={montoTarjeta || ""}
+              onChange={(e) => setMontoTarjeta(Number(e.target.value) || 0)}
+              placeholder="0.00"
+            />
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor="mixto-transferencia">Transferencia</Label>
+            <Input
+              id="mixto-transferencia" type="number" min={0} step="0.01"
+              value={montoTransferencia || ""}
+              onChange={(e) => setMontoTransferencia(Number(e.target.value) || 0)}
+              placeholder="0.00"
+            />
+          </div>
+          <div className="rounded-lg bg-muted/50 px-3 py-2 text-sm space-y-1">
+            <div className="flex justify-between text-muted-foreground">
+              <span>Ingresado</span>
+              <span>${totalMixto.toFixed(2)}</span>
+            </div>
+            {faltanteMixto > 0 ? (
+              <div className="flex justify-between font-medium text-destructive">
+                <span>Faltante</span>
+                <span>${faltanteMixto.toFixed(2)}</span>
+              </div>
+            ) : cambio > 0 ? (
+              <div className="flex justify-between font-medium text-green-600">
+                <span>Cambio (efectivo)</span>
+                <span>${cambio.toFixed(2)}</span>
+              </div>
+            ) : null}
+          </div>
+        </div>
+      )}
+
       {/* Botones */}
       <div className="flex gap-3 pt-2">
-        <Button
-          onClick={handlePagar}
-          disabled={loading}
-          className="flex-1"
-        >
+        <Button onClick={handlePagar} disabled={loading} className="flex-1">
           {loading ? "Procesando..." : `Confirmar pago $${total.toFixed(2)}`}
         </Button>
         <Button variant="outline" onClick={() => router.push("/caja")}>

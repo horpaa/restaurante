@@ -18,11 +18,27 @@ export async function PUT(req: NextRequest, { params }: Params) {
   const parsed = schema.safeParse(body)
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 })
 
-  const item = await prisma.ordenItem.update({
-    where: { id: itemId },
-    data: { estado: parsed.data.estado },
-    include: { producto: { select: { nombre: true } } },
-  })
+  // Intentar actualizar OrdenItem primero, luego ComandaItem
+  const ordenItem = await prisma.ordenItem.findUnique({ where: { id: itemId } })
 
-  return NextResponse.json(item)
+  if (ordenItem) {
+    const updated = await prisma.ordenItem.update({
+      where: { id: itemId },
+      data: { estado: parsed.data.estado },
+      include: { producto: { select: { nombre: true } } },
+    })
+    return NextResponse.json(updated)
+  }
+
+  const comandaItem = await prisma.comandaItem.findUnique({ where: { id: itemId } })
+  if (comandaItem) {
+    const updated = await prisma.comandaItem.update({
+      where: { id: itemId },
+      data: { estado: parsed.data.estado },
+      include: { producto: { select: { nombre: true } } },
+    })
+    return NextResponse.json(updated)
+  }
+
+  return NextResponse.json({ error: "Item no encontrado" }, { status: 404 })
 }

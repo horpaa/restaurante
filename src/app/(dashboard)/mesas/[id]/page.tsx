@@ -9,10 +9,13 @@ export default async function MesaDetallePage({ params }: { params: Promise<{ id
 
   const { id } = await params
 
-  const [mesaRaw, categoriasRaw] = await Promise.all([
+  const [mesaRaw, categoriasRaw, meseros, mesasLibres] = await Promise.all([
     prisma.mesa.findUnique({
       where: { id },
       include: {
+        mesero: { select: { id: true, nombre: true } },
+        mesaPrincipal: { select: { id: true, numero: true } },
+        mesasSecundarias: { select: { id: true, numero: true, capacidad: true } },
         ordenes: {
           where: { estado: { in: ["ABIERTA", "EN_PROCESO", "LISTA"] } },
           orderBy: { createdAt: "desc" },
@@ -24,6 +27,10 @@ export default async function MesaDetallePage({ params }: { params: Promise<{ id
               orderBy: { id: "asc" },
             },
           },
+        },
+        reservas: {
+          where: { estado: { in: ["PENDIENTE", "CONFIRMADA"] } },
+          orderBy: { fecha: "asc" },
         },
       },
     }),
@@ -37,11 +44,36 @@ export default async function MesaDetallePage({ params }: { params: Promise<{ id
       },
       orderBy: { nombre: "asc" },
     }),
+    prisma.usuario.findMany({
+      where: { rol: "MESERO", activo: true },
+      select: { id: true, nombre: true },
+      orderBy: { nombre: "asc" },
+    }),
+    prisma.mesa.findMany({
+      where: {
+        estado: "LIBRE",
+        NOT: { id },
+        mesaPrincipalId: null,
+        mesasSecundarias: { none: {} },
+      },
+      select: { id: true, numero: true, capacidad: true },
+      orderBy: { numero: "asc" },
+    }),
   ])
 
   if (!mesaRaw) notFound()
 
-  const mesa = { id: mesaRaw.id, numero: mesaRaw.numero, capacidad: mesaRaw.capacidad, estado: mesaRaw.estado }
+  const mesa = {
+    id: mesaRaw.id,
+    numero: mesaRaw.numero,
+    capacidad: mesaRaw.capacidad,
+    estado: mesaRaw.estado,
+    meseroId: mesaRaw.meseroId,
+    mesero: mesaRaw.mesero,
+    mesaPrincipalId: mesaRaw.mesaPrincipalId,
+    mesaPrincipal: mesaRaw.mesaPrincipal,
+    mesasSecundarias: mesaRaw.mesasSecundarias,
+  }
 
   const ordenRaw = mesaRaw.ordenes[0] ?? null
   const orden = ordenRaw
@@ -49,10 +81,7 @@ export default async function MesaDetallePage({ params }: { params: Promise<{ id
         ...ordenRaw,
         createdAt: ordenRaw.createdAt.toISOString(),
         updatedAt: ordenRaw.updatedAt.toISOString(),
-        items: ordenRaw.items.map((i) => ({
-          ...i,
-          precio: i.precio.toString(),
-        })),
+        items: ordenRaw.items.map((i) => ({ ...i, precio: i.precio.toString() })),
       }
     : null
 
@@ -61,5 +90,20 @@ export default async function MesaDetallePage({ params }: { params: Promise<{ id
     productos: c.productos.map((p) => ({ ...p, precio: Number(p.precio) })),
   }))
 
-  return <MesaDetalle mesa={mesa} ordenInicial={orden} categorias={categorias} />
+  const reservas = mesaRaw.reservas.map((r) => ({
+    ...r,
+    fecha: r.fecha.toISOString(),
+  }))
+
+  return (
+    <MesaDetalle
+      mesa={mesa}
+      ordenInicial={orden}
+      categorias={categorias}
+      rol={session.user.rol}
+      meseros={meseros}
+      mesasLibres={mesasLibres}
+      reservas={reservas}
+    />
+  )
 }

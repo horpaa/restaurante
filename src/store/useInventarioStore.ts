@@ -6,9 +6,12 @@ export type Producto = {
   id: string
   nombre: string
   precio: string
+  descripcion: string | null
   imagen: string | null
   stock: number
   stockMinimo: number
+  destino: "COCINA" | "BARRA" | "BARTENDER" | "COCTEL"
+  enMenu: boolean
   activo: boolean
   categoria: Categoria
   categoriaId: string

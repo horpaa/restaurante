@@ -13,7 +13,9 @@ export default auth((req) => {
   }
 
   if (isLoggedIn && pathname.startsWith("/login")) {
-    return NextResponse.redirect(new URL("/mesas", req.url))
+    const rol = (req.auth?.user as { rol?: string })?.rol
+    const home = (rol === "COCINERO" || rol === "BARTENDER" || rol === "COCTEL") ? "/cocina" : "/mesas"
+    return NextResponse.redirect(new URL(home, req.url))
   }
 
   return NextResponse.next()

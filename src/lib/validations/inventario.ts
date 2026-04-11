@@ -4,9 +4,12 @@ export const productoSchema = z.object({
   nombre: z.string().min(2, "Mínimo 2 caracteres"),
   categoriaId: z.string().min(1, "Selecciona una categoría"),
   precio: z.number().min(0, "Precio no puede ser negativo"),
+  descripcion: z.string().optional(),
   imagen: z.string().optional(),
   stock: z.number().int().min(0, "Stock no puede ser negativo"),
   stockMinimo: z.number().int().min(0),
+  destino: z.enum(["COCINA", "BARTENDER", "COCTEL"]),
+  enMenu: z.boolean(),
   activo: z.boolean(),
 })
 

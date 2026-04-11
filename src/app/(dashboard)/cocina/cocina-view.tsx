@@ -14,9 +14,16 @@ const filtros = [
   { key: "EN_PREPARACION", label: "Preparando" },
 ] as const
 
-export function CocinaView({ initialData }: { initialData: CocinaOrden[] }) {
+const rolTitulos: Record<string, string> = {
+  COCINERO: "Cocina",
+  BARTENDER: "Bartender",
+  COCTEL: "Cócteles",
+}
+
+export function CocinaView({ initialData, rol }: { initialData: CocinaOrden[]; rol: string }) {
   const { ordenes, filtro, setOrdenes, setFiltro } = useCocinaStore()
   const refreshingRef = useRef(false)
+  const titulo = rolTitulos[rol] ?? "Preparación"
 
   useEffect(() => {
     setOrdenes(initialData)
@@ -55,7 +62,7 @@ export function CocinaView({ initialData }: { initialData: CocinaOrden[] }) {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Cocina</h1>
+          <h1 className="text-2xl font-bold">Preparación — {titulo}</h1>
           <p className="text-sm text-muted-foreground mt-0.5">
             {ordenes.length} comanda{ordenes.length !== 1 ? "s" : ""} activa
             {ordenes.length !== 1 ? "s" : ""}

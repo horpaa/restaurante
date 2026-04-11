@@ -7,14 +7,16 @@ export type CartItem = {
   precio: number
   imagen: string | null
   cantidad: number
+  nota?: string
 }
 
 type CartStore = {
   items: CartItem[]
-  add: (item: Omit<CartItem, "cantidad">) => void
+  add: (item: Omit<CartItem, "cantidad" | "nota">) => void
   remove: (id: string) => void
   increment: (id: string) => void
   decrement: (id: string) => void
+  setNota: (id: string, nota: string) => void
   clear: () => void
 }
 
@@ -40,6 +42,8 @@ export const useCartStore = create<CartStore>()(
           if (item.cantidad <= 1) return { items: s.items.filter((i) => i.id !== id) }
           return { items: s.items.map((i) => i.id === id ? { ...i, cantidad: i.cantidad - 1 } : i) }
         }),
+      setNota: (id, nota) =>
+        set((s) => ({ items: s.items.map((i) => i.id === id ? { ...i, nota } : i) })),
       clear: () => set({ items: [] }),
     }),
     { name: "cart" }

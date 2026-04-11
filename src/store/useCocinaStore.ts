@@ -13,7 +13,10 @@ export type CocinaItem = {
 export type CocinaOrden = {
   id: string
   createdAt: string
-  mesa: { numero: number }
+  /** presente en órdenes de mesa */
+  mesa?: { numero: number } | null
+  /** presente en comandas del menú público */
+  comanda?: { nombre: string; tipo: string; mesa: string | null } | null
   items: CocinaItem[]
 }
 

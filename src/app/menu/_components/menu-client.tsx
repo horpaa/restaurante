@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils"
 type Producto = {
   id: string
   nombre: string
+  descripcion: string | null
   precio: string
   imagen: string | null
   categoria: { id: string; nombre: string }
@@ -70,6 +71,11 @@ export function MenuClient({ productos }: { productos: Producto[] }) {
                 ) : (
                   <div className="w-full h-full flex items-center justify-center">
                     <ImageOff className="h-8 w-8 text-white/20" />
+                  </div>
+                )}
+                {p.descripcion && (
+                  <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/90 to-transparent px-3 pt-8 pb-3">
+                    <p className="text-white/90 text-[11px] font-medium leading-snug line-clamp-2 text-center">{p.descripcion}</p>
                   </div>
                 )}
               </div>

@@ -15,8 +15,8 @@ import {
 } from "lucide-react"
 
 const navItems = [
-  { href: "/mesas",      label: "Mesas",      icon: LayoutGrid,    roles: ["ADMIN","CAJERO","MESERO","COCINERO"] },
-  { href: "/cocina",     label: "Cocina",     icon: ChefHat,       roles: ["ADMIN","COCINERO"] },
+  { href: "/mesas",      label: "Mesas",      icon: LayoutGrid,    roles: ["ADMIN","CAJERO","MESERO"] },
+  { href: "/cocina",     label: "Preparación", icon: ChefHat,       roles: ["ADMIN","COCINERO","BARTENDER","COCTEL"] },
   { href: "/inventario", label: "Inventario", icon: Package,       roles: ["ADMIN","CAJERO"] },
   { href: "/compras",    label: "Compras",    icon: ShoppingCart,  roles: ["ADMIN"] },
   { href: "/comandas",   label: "Comandas",   icon: ClipboardList, roles: ["ADMIN","MESERO"] },
