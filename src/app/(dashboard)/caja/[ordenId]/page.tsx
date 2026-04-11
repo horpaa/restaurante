@@ -29,7 +29,7 @@ export default async function PagoPage({ params }: { params: Promise<{ ordenId: 
     ...orden,
     createdAt: orden.createdAt.toISOString(),
     updatedAt: orden.updatedAt.toISOString(),
-    items: orden.items.map((i) => ({ ...i, precio: i.precio.toString() })),
+    items: orden.items.map((i) => ({ ...i, precio: i.precio.toString(), cuenta: i.cuenta })),
   }
 
   return (
