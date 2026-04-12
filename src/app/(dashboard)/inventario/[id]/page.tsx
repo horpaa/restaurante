@@ -18,7 +18,7 @@ export default async function EditarProductoPage({ params }: { params: Promise<{
 
   if (!raw) notFound()
 
-  const producto = { ...raw, precio: raw.precio.toString(), destino: raw.destino as "COCINA" | "BARRA", enMenu: raw.enMenu }
+  const producto = { ...raw, precio: raw.precio.toString(), enMenu: raw.enMenu }
 
   return (
     <div className="max-w-lg">

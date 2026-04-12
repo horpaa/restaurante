@@ -1,6 +1,8 @@
 import { prisma } from "@/lib/prisma"
 import { MenuClient } from "./_components/menu-client"
 
+export const dynamic = "force-dynamic"
+
 export default async function MenuPage() {
   const productos = await prisma.producto.findMany({
     where: { activo: true, enMenu: true },

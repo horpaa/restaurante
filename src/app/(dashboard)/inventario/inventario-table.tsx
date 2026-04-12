@@ -93,9 +93,13 @@ export function InventarioTable({ initialData, isAdmin }: { initialData: Product
                     <span className="inline-flex items-center gap-1 text-xs font-medium text-orange-700 bg-orange-50 border border-orange-200 rounded-full px-2 py-0.5">
                       <ChefHat className="h-3 w-3" /> Cocina
                     </span>
+                  ) : p.destino === "COCTEL" ? (
+                    <span className="inline-flex items-center gap-1 text-xs font-medium text-purple-700 bg-purple-50 border border-purple-200 rounded-full px-2 py-0.5">
+                      <Wine className="h-3 w-3" /> Cóctel
+                    </span>
                   ) : (
                     <span className="inline-flex items-center gap-1 text-xs font-medium text-blue-700 bg-blue-50 border border-blue-200 rounded-full px-2 py-0.5">
-                      <Wine className="h-3 w-3" /> Barra
+                      <Wine className="h-3 w-3" /> Bartender
                     </span>
                   )}
                 </TableCell>
