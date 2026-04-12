@@ -2,7 +2,7 @@ import { auth } from "@/lib/auth"
 import { redirect } from "next/navigation"
 import { prisma } from "@/lib/prisma"
 import Link from "next/link"
-import { Plus, AlertTriangle } from "lucide-react"
+import { Plus, AlertTriangle, Upload } from "lucide-react"
 import { InventarioTable } from "./inventario-table"
 
 export default async function InventarioPage() {
@@ -31,13 +31,22 @@ export default async function InventarioPage() {
           )}
         </div>
         {session.user.rol === "ADMIN" && (
-          <Link
-            href="/inventario/nuevo"
-            className="inline-flex items-center gap-2 rounded-lg bg-primary px-3 h-8 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/80"
-          >
-            <Plus className="h-4 w-4" />
-            Nuevo producto
-          </Link>
+          <div className="flex gap-2">
+            <Link
+              href="/inventario/importar"
+              className="inline-flex items-center gap-2 rounded-lg border px-3 h-8 text-sm font-medium transition-colors hover:bg-muted"
+            >
+              <Upload className="h-4 w-4" />
+              Importar CSV
+            </Link>
+            <Link
+              href="/inventario/nuevo"
+              className="inline-flex items-center gap-2 rounded-lg bg-primary px-3 h-8 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/80"
+            >
+              <Plus className="h-4 w-4" />
+              Nuevo producto
+            </Link>
+          </div>
         )}
       </div>
       <InventarioTable initialData={data} isAdmin={session.user.rol === "ADMIN"} />
